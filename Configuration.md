@@ -48,17 +48,64 @@ Parameter|Description|RapidoPGS|PRS-CS|PRSice|PLINK
 `STATS_MAF_COL`|Name of the stats file column containing the minor allele frequency.|O|O|O|O
 `STATS_INFO_COL`|Name of the stats file column containing the imputation score.|O|O|O|O
 
+# Performance settings
+
 Parameter|Description|RapidoPGS|PRS-CS|PRSice|PLINK
 ---|---|---|---|---|---
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
-``|||||
+`RUNTIME_QC`|Maximal duration of the quality control sub-job.|O|O|O|O
+`RUNTIME_PLINKSCORE`|Maximal duration of the PLINK score sub-job.|R|R||R
+`RUNTIME_PLINKSUM`|Maximal duration of the PLINK sum sub-job.|R|R||R
+`RUNTIME_RAPIDO`|Maximal duration of the RapidoPGS sub-job.|R|||
+`RUNTIME_PRSICE`|Maximal duration of the PRSice sub-job.|||R|
+`RUNTIME_PRSCS`|Maximal duration of the PRS-CS sub-job.||R||
+`RUNTIME_PRSCS_format`|Maximal duration of the PRS-CS format sub-job.||R||
+`MEMORY_QC`|Maximal amount of RAM used for the quality control sub-job.|O|O|O|O
+`MEMORY_PLINKSCORE`|Maximal amount of RAM used for the PLINK score sub-job.|R|R||R
+`MEMORY_PLINKSUM`|Maximal amount of RAM used for the PLINK sum sub-job.|R|R||R
+`MEMORY_RAPIDO`|Maximal amount of RAM used for the RapidoPGS sub-job.|R|||
+`MEMORY_PRSICE`|Maximal amount of RAM used for the PRSice sub-job.|||R|
+`MEMORY_PRSCS`|Maximal amount of RAM used for the PRS-CS sub-job.||R||
+`MEMORY_PRSCS_format`|Maximal amount of RAM used for the PRS-CS format sub-job.||R||
+`PRSICE_CPUS`|Maximal amount of CPUs used for the PRSice sub-job.|||R|
+`PRSCS_CPUS`|Maximal amount of CPUs used for the PRS-CS sub-job.||R||
+
+# PRSice settings
+PRSice calculates the PRS for all individuals in the target population for a given phenotype. For more on PRSice parameters go [here](https://www.prsice.info/command_detail/).
+
+Parameter|Description|Required
+---|---|---|
+`PRSICE_EXTRACT`|File containing SNPs to be included in the analysis. PRSice will return an error if it runs into duplicate SNPs, in this case it will write the non-duplicate SNPs to a file in the working directory. Put the path to the generated file in this parameter to avoid this error.|O
+`PRSICE_EXCLUDE`|File containing SNPs to be excluded from the analysis.|O
+`PRSICE_CLUMP_KB`|Distance for clumping in kb, the default is "250".|R
+`PRSICE_CLUMP_P`|P-value threshold used for clumping, default is "1".|R
+`PRSICE_CLUMP_R2`|r2 threshold for clumping, default is "0.1".|R
+`PRSICE_PERM`|Number of permutations to perform, default is "10000".|R
+`PRSICE_THREADS`|Number of threads to use, e.g. "20", if set to "max" the number of threads will be derived from the amount of dedicated CPUs (`PRSICE_CPUS`).|R
+`PRSICE_SETTINGS`|Some (not all) additional settings for PRSice, e.g. PRSICE_SETTINGS="--no-clump --print-snp --extract PRSice.valid --score sum --missing center" <ul><li>`--score [option]` - Method to calculate the polygenic score [avg/std/con-std/sum], e.g. "--score sum".<ul><li>avg - Take the average effect size (default).</li><li>std - Standardize the effect size.</li><li>con-std - Standardize the effect size using mean and SD derived from control samples.</li><li>sum - Direct summation of the effect size.</li></ul></li><li>`--missing [option]` - Way to handle missing genotypes.<ul><li>mean_impute - Missing genotypes contribute an amount proportional to imputed frequency (default).</li><li>set_zero - Throw out missing observations.</li><li>center - Shift all scores to mean zero.</li></ul></li><li>`--no-clump` - Don't use clump if you already filtered the data; in case of most GWAS results you do want to use clumping.</li><li>`--print-snp` - Print a list of SNPs used at the end in the modeling.</li></li><li>`--seed [int]` - Random number used for permutation, e.g. "91149214", usefull for when you would like to be able to generate identical results when providing the same input.</li></li><li>`--no-default` - Remove all default options, including the default behaviour of PRSice of searching for MAF and info columns in the base file and using those to filter SNPs.</li></li><li>`--allow-inter` - Allow the generation of a large intermediate file to speed up the calculation.</li></li><li>`--fastscore` - Only calculate the PRS for threshold(s) set within the bar level.</li></li><li>`--all-score` - Gives the PRS for each individual at all thresholds specified by --bar-levels, instead of only the PRS for each individual that explains most of the variation in the phenotype.</li></li><li>`--bar-levels` - Level(s) of barchart to be plotted, e.g. "0.05,0.1".</li></ul>|O
+
+# PLINK settings
+Below the parameters for the PLINK allelic scoring function. This function is also used by RapidoPGS and PRS-CS as those are only able to compute effect sizes. Note that within this toolkit, PLINK is set to calculate the sum of the allele scores instead of the default average allele score. The reason behind this is that if we were to calculate the average for each chromosome, we would not be able to take the sum of all chromosomes. More on PLINK --score parameters [here](https://www.cog-genomics.org/plink/2.0/score).
+Parameter|Description|Required
+---|---|---|
+`PLINK_SETTINGS`|Optional settings of PLINK, e.g. "center no-mean-imputation se zs"<ul><li>Dosage modifiers - Modify the default allelic dosages (you can only pick one).<ul><li>`center` - Translates all dosages to mean zero.</li><li>`variance-standardize` - Transforms each variant's dosage vector to have mean zero, variance 1.</li><li>`dominant` - Causes dosages greater than 1 to be treated as 1.</li><li>`recessive` - Uses max(dosage-1,0) on diploid chromosomes.</li></ul></li><li>`no-mean-imputation` - Throw out missing observations.</li><li>`se` - Causes the input coefficients to be treated as independent standard errors.</li><li>`ignore-dup-ids` - Don't throw an error when variant IDs occur multiple times in the input file (still prints warning).</li><li>`list variants[-zs]` - Write the variant IDs used for scoring to 'plink2.sscore.vars[.zst]'.</li></ul>|O
+
+# RapidoPGS settings
+More on RapidoPGS parameters [here](https://rdrr.io/github/GRealesM/RapidoPGS/man/rapidopgs_single.html).
+Parameter|Description|Required
+---|---|---|
+`RP_filt_threshold`|Scalar indicating the ppi threshold (if filt_threshold < 1) or the number of top SNPs by absolute weights (if filt_threshold >= 1).|R
+`RP_recalc`|Logical [TRUE/FALSE] indicating if weights should be recalculated after thresholding, only relevant if filt_threshold is defined.|R
+`RP_ppi`|Scalar representing the prior probability, default is "1e-04".|R
+`RP_prior`|The prior specifies that BETA at causal SNPs follows a centred normal distribution with standard deviation sd.prior, sensible and widely used DEFAULTs are 0.2 for case control traits, and 0.15 * var(trait) for quantitative selected if trait == "quant").|R
+`RP_REF`|Path to the reference file the SNPs should be filtered and aligned to, this file should have 5 columns (CHR, BP, SNPID, REF and ALT) and should be in the same build as the summary statistics.|O
+
+# PRS-CS settings
+Look [here](https://github.com/getian107/PRScs) for a more detailed description of PRS-CS parameters.
+Parameter|Description|Required
+---|---|---|
+`PRSCS_THREADS`|Maximum amount of threads, when empty, PRS-CS uses the maximum amount of threads of the CPUS dedicated to the job.|O
+`BIM_FILE_AVAILABLE`|[YES/NO] indicating if a .bim file is already available, in this case BIM_FILE_PATH should also be specified, a .bim file can be retrieved from the tmp files of a previous run (https://www.cog-genomics.org/plink/2.0/formats#bim) and is specific to the validation dataset.|R
+`BIM_FILE_PATH`|Path to the .bim file.|O
+`PRSCS_SETTINGS`|Optional settings of PRS-CS (e.g. PRSCS_SETTINGS="--a 1 --b 0.5 --chrom 1,3,5").<ul><li>`--a [value]` - Parameter a in the gamma-gamma prior, default is 1.</li><li>`--b [value]` - Parameter b in the gamma-gamma prior, default is 0.5.</li><li>`--phi [value]` - Global shrinkage parameter, e.g. "1e-6", if not specified phi will be learned from the data.</li><li>`--n_iter [int]` - Total number of MCMC iterations, default is 1000.</li><li>`--n_burnin [int]` - Number of burnin iterations, default is 500.</li><li>`--thin [int]` - Thinning factor of the Markov chain, default is 5.</li><li>`--chrom [list]` - The chromosome(s) on which the model is fitted, separated by comma, e.g. 1,3,5, default is iterating through chromosomes 1-22.</li><li>`--beta_std [bool]` - [True/False] whether to return standardized posterior SNP effect sizes, default is False.</li><li>`--seed [int]` - Non-negative integer which seeds the random number generator.</li></ul>|O
+
+
