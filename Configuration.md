@@ -3,6 +3,8 @@ Below, you can find the full list of customizable parameters included in the con
 > Note that before running the toolkit, you will also need to change the SLURM settings at the top of the `pgstoolkit.sh` file. Also, make sure to remove the '/' (forward-slash) at the end of any directory variable. 
 
 # General settings
+R = required
+O = optional
 
 Parameter|Description
 ---|---
