@@ -1,4 +1,6 @@
-Below, you can find the full list of customizable parameters included in the configuration file. Note that before running the toolkit, you will also need to change the SLURM settings at the top of the `prstoolkit.sh` file. Also, make sure to remove the '/' (forward-slash) at the end of any directory variable. 
+Below, you can find the full list of customizable parameters included in the configuration file (`pgstoolkit.conf`). 
+
+> Note that before running the toolkit, you will also need to change the SLURM settings at the top of the `pgstoolkit.sh` file. Also, make sure to remove the '/' (forward-slash) at the end of any directory variable. 
 
 # General settings
 
