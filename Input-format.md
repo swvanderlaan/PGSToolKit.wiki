@@ -29,6 +29,8 @@ The target data contains the genotypes of individuals within a population. We cu
 * `VALIDATIONPREFIX` : prefix of the validation data excluding the chr-number and extension, _e.g._ `aegs_combo_1kGp3GoNL5_RAW_chr`.
 * `VAL_REF_POS` : position of the reference allele in the .BGEN files relative to the alternative allele: _ref-first_, _ref-last_ or _ref-unknown_.
 
+> Note: It is perhaps superfluous to note that the format of `BF_ID_COL` should follow that of the SNP ID noted in the target data (a.k.a. 'validation'-data).
+
 # Sample file
 Please provide a sample file in the [SNPTEST sample file format](https://www.well.ox.ac.uk/~gav/qctool_v2/documentation/sample_file_formats.html). The identifiers in the ID column must of course match the identifiers of the target population. Phenotypes and covariates are not used in the polygenic score computations by _PRS-CS_, _RapidoPGS_ and _PLINK2_. _PRSice2_ does however require a single phenotype which it uses to find the best fitted set of polygenic scores across multiple P-value thresholds. The phenotype used by _PRSice2_ is supplied using the `PRSICE_PHENOTYPE` and `PRSICE_PHENOTYPE_BINARY` parameters. Also note that for _PRSice2_, the samples should occur in the same order as they occur in the BGEN files, otherwise PRSice will return an error. 
 * `SAMPLE_FILE` : path to the sample file.
